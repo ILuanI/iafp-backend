@@ -15,4 +15,17 @@ describe('InstitutionalService', () => {
       }),
     ).rejects.toMatchObject({ status: 404 });
   });
+
+  it('returns 409 when deleting an institution with references', async () => {
+    const institutions = {
+      delete: vi.fn().mockRejectedValue({ code: '23503' }),
+    };
+    const service = new InstitutionalService(
+      institutions as never,
+      {} as never,
+    );
+    await expect(service.deleteInstitution(1)).rejects.toMatchObject({
+      status: 409,
+    });
+  });
 });

@@ -1,11 +1,8 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as argon2 from 'argon2';
 import { Repository } from 'typeorm';
+import { rethrowPgConflict } from '../../common/database/pg-errors.js';
 import { User } from './entities/user.entity.js';
 import { Role } from './entities/role.entity.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -85,11 +82,11 @@ export class UsersService {
       const created = await this.users.save(user);
       return this.get(created.id);
     } catch (error) {
-      this.rethrowConflict(error);
+      rethrowPgConflict(error, { unique: 'Email already exists' });
     }
   }
   async update(id: number, dto: UpdateUserDto) {
-    const current = await this.get(id);
+    await this.get(id);
     if (dto.roleId !== undefined) await this.ensureRole(dto.roleId);
     const changes: Partial<User> = { updatedAt: new Date() };
     if (dto.roleId !== undefined) changes.roleId = dto.roleId;
@@ -105,9 +102,8 @@ export class UsersService {
       await this.users.update(id, changes);
       return this.get(id);
     } catch (error) {
-      this.rethrowConflict(error);
+      rethrowPgConflict(error, { unique: 'Email already exists' });
     }
-    return current;
   }
   async remove(id: number) {
     const result = await this.users.delete(id);
@@ -117,15 +113,5 @@ export class UsersService {
   private async ensureRole(id: number) {
     if (!(await this.roles.existsBy({ id })))
       throw new NotFoundException('Role not found');
-  }
-  private rethrowConflict(error: unknown): never {
-    if (
-      error &&
-      typeof error === 'object' &&
-      'code' in error &&
-      error.code === '23505'
-    )
-      throw new ConflictException('Email already exists');
-    throw error;
   }
 }

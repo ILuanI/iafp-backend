@@ -1,10 +1,7 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { rethrowPgConflict } from '../../common/database/pg-errors.js';
 import { Role } from './entities/role.entity.js';
 import { CreateRoleDto, UpdateRoleDto } from './dto/role.dto.js';
 import { ListQueryDto } from '../../common/dto/list-query.dto.js';
@@ -32,7 +29,7 @@ export class RolesService {
     try {
       return await this.roles.save(this.roles.create(dto));
     } catch (error) {
-      this.conflict(error);
+      rethrowPgConflict(error, { unique: 'Role name already exists' });
     }
   }
   async update(id: number, dto: UpdateRoleDto) {
@@ -41,7 +38,7 @@ export class RolesService {
       await this.roles.update(id, dto);
       return this.get(id);
     } catch (error) {
-      this.conflict(error);
+      rethrowPgConflict(error, { unique: 'Role name already exists' });
     }
   }
   async remove(id: number) {
@@ -51,24 +48,7 @@ export class RolesService {
       return { deleted: true };
     } catch (error) {
       if (error instanceof NotFoundException) throw error;
-      if (
-        error &&
-        typeof error === 'object' &&
-        'code' in error &&
-        error.code === '23503'
-      )
-        throw new ConflictException('Role is assigned to users');
-      throw error;
+      rethrowPgConflict(error, { foreignKey: 'Role is assigned to users' });
     }
-  }
-  private conflict(error: unknown): never {
-    if (
-      error &&
-      typeof error === 'object' &&
-      'code' in error &&
-      error.code === '23505'
-    )
-      throw new ConflictException('Role name already exists');
-    throw error;
   }
 }

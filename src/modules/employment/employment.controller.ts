@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ApiMutationSecurity } from '../../common/decorators/api-mutation-security.decorator.js';
+import { Public } from '../../common/decorators/public.decorator.js';
 import type { Request } from 'express';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { ListQueryDto } from '../../common/dto/list-query.dto.js';
@@ -22,10 +23,13 @@ type AuthenticatedRequest = Request & { user?: { role: { name: string } } };
 @Controller('job-offers')
 export class EmploymentController {
   constructor(private readonly service: EmploymentService) {}
-  @Get() list(@Query() q: ListQueryDto, @Req() request: AuthenticatedRequest) {
+  @Public() @Get() list(
+    @Query() q: ListQueryDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
     return this.service.list(q, request.user);
   }
-  @Get(':id') get(
+  @Public() @Get(':id') get(
     @Param('id', ParseIntPipe) id: number,
     @Req() request: AuthenticatedRequest,
   ) {

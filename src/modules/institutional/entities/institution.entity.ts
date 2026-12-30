@@ -1,6 +1,5 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { Resolution } from './resolution.entity.js';
-import { JobOffer } from '../../employment/entities/job-offer.entity.js';
 import type { Relation } from 'typeorm';
 
 export enum InstitutionType {
@@ -19,6 +18,4 @@ export class Institution {
   @Column({ type: 'text', nullable: true }) website: string | null;
   @OneToMany(() => Resolution, (resolution) => resolution.institution)
   resolutions: Relation<Resolution[]>;
-  @OneToMany(() => JobOffer, (offer) => offer.institution)
-  jobOffers: Relation<JobOffer[]>;
 }

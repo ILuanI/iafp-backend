@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ApiMutationSecurity } from '../../common/decorators/api-mutation-security.decorator.js';
+import { Public } from '../../common/decorators/public.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { ListQueryDto } from '../../common/dto/list-query.dto.js';
 import { AcademicService } from './academic.service.js';
@@ -26,10 +27,10 @@ import {
 @Controller()
 export class AcademicController {
   constructor(private readonly service: AcademicService) {}
-  @Get('areas') areas(@Query() q: ListQueryDto) {
+  @Public() @Get('areas') areas(@Query() q: ListQueryDto) {
     return this.service.listAreas(q);
   }
-  @Get('areas/:id') area(@Param('id', ParseIntPipe) id: number) {
+  @Public() @Get('areas/:id') area(@Param('id', ParseIntPipe) id: number) {
     return this.service.getArea(id);
   }
   @Post('areas')
@@ -53,13 +54,15 @@ export class AcademicController {
   deleteArea(@Param('id', ParseIntPipe) id: number) {
     return this.service.deleteArea(id);
   }
-  @Get('programs') programs(
+  @Public() @Get('programs') programs(
     @Query() q: ListQueryDto,
-    @Query('areaId') areaId?: string,
+    @Query('areaId', new ParseIntPipe({ optional: true })) areaId?: number,
   ) {
-    return this.service.listPrograms(q, areaId ? Number(areaId) : undefined);
+    return this.service.listPrograms(q, areaId);
   }
-  @Get('programs/:id') program(@Param('id', ParseIntPipe) id: number) {
+  @Public() @Get('programs/:id') program(
+    @Param('id', ParseIntPipe) id: number,
+  ) {
     return this.service.getProgram(id);
   }
   @Post('programs')
@@ -83,16 +86,16 @@ export class AcademicController {
   deleteProgram(@Param('id', ParseIntPipe) id: number) {
     return this.service.deleteProgram(id);
   }
-  @Get('modules') modules(
+  @Public() @Get('modules') modules(
     @Query() q: ListQueryDto,
-    @Query('programId') programId?: string,
+    @Query('programId', new ParseIntPipe({ optional: true }))
+    programId?: number,
   ) {
-    return this.service.listModules(
-      q,
-      programId ? Number(programId) : undefined,
-    );
+    return this.service.listModules(q, programId);
   }
-  @Get('modules/:id') courseModule(@Param('id', ParseIntPipe) id: number) {
+  @Public() @Get('modules/:id') courseModule(
+    @Param('id', ParseIntPipe) id: number,
+  ) {
     return this.service.getModule(id);
   }
   @Post('modules')

@@ -8,7 +8,6 @@ import {
 } from 'typeorm';
 import { Area } from './area.entity.js';
 import { CourseModule } from './course-module.entity.js';
-import { JobOffer } from '../../employment/entities/job-offer.entity.js';
 import type { Relation } from 'typeorm';
 
 export enum ProgramType {
@@ -42,7 +41,4 @@ export class Program {
   modality: ProgramModality;
   @OneToMany(() => CourseModule, (module) => module.program)
   modules: Relation<CourseModule[]>;
-  @OneToMany(() => JobOffer, (offer) => offer.program) jobOffers: Relation<
-    JobOffer[]
-  >;
 }

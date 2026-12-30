@@ -6,12 +6,14 @@ import {
   Post,
   Req,
   Res,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ApiOperation, ApiSecurity, ApiTags } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { Public } from '../../../common/decorators/public.decorator.js';
+import { Roles } from '../../../common/decorators/roles.decorator.js';
 import { LoginDto } from '../dto/login.dto.js';
 import { AuthService } from './auth.service.js';
 import { ApiMutationSecurity } from '../../../common/decorators/api-mutation-security.decorator.js';
@@ -61,6 +63,24 @@ export class AuthController {
         error ? reject(error) : resolve({ user }),
       ),
     );
+  }
+  @Get('me')
+  @Roles('admin', 'editor')
+  @ApiOperation({
+    summary: 'Return the authenticated user for the current session',
+  })
+  me(@Req() request: AuthRequest) {
+    const user = request.user;
+    if (!user) throw new UnauthorizedException('Authentication required');
+    return {
+      user: {
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        role: user.role.name,
+      },
+    };
   }
   @Post('logout')
   @ApiMutationSecurity()

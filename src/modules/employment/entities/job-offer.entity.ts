@@ -13,7 +13,7 @@ import type { Relation } from 'typeorm';
 export class JobOffer {
   @PrimaryGeneratedColumn() id: number;
   @Column({ name: 'institution_id', type: 'integer' }) institutionId: number;
-  @ManyToOne(() => Institution, (institution) => institution.jobOffers, {
+  @ManyToOne(() => Institution, {
     nullable: false,
     onDelete: 'RESTRICT',
   })
@@ -21,7 +21,7 @@ export class JobOffer {
   institution: Relation<Institution>;
   @Column({ name: 'program_id', type: 'integer', nullable: true }) programId:
     number | null;
-  @ManyToOne(() => Program, (program) => program.jobOffers, {
+  @ManyToOne(() => Program, {
     nullable: true,
     onDelete: 'RESTRICT',
   })

@@ -1,29 +1,24 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
+import { rethrowPgConflict } from '../../common/database/pg-errors.js';
+import {
+  canReviewDrafts,
+  type RequestActor,
+} from '../../common/auth/editorial-access.js';
 import { ListQueryDto } from '../../common/dto/list-query.dto.js';
 import { listPage } from '../../common/query.js';
 import { News } from './entities/news.entity.js';
 import { NewsDetail } from './entities/news-detail.entity.js';
 import { MediaFile } from './entities/media-file.entity.js';
-import { Review } from './entities/review.entity.js';
 import { MediaType } from './entities/media-file.entity.js';
 import {
   CreateNewsDto,
   CreateNewsDetailResourceDto,
-  CreateReviewDto,
+  UpdateMediaResourceDto,
   UpdateNewsDto,
   UpdateNewsDetailResourceDto,
-  UpdateReviewDto,
 } from './dto/content.dto.js';
-
-type Actor = { role?: { name: string } } | undefined;
-const canReviewDrafts = (actor: Actor) =>
-  actor?.role?.name === 'admin' || actor?.role?.name === 'editor';
 
 @Injectable()
 export class ContentService {
@@ -33,14 +28,12 @@ export class ContentService {
     @InjectRepository(NewsDetail)
     private readonly details: Repository<NewsDetail>,
     @InjectRepository(MediaFile) private readonly media: Repository<MediaFile>,
-    @InjectRepository(Review) private readonly reviews: Repository<Review>,
   ) {}
 
-  async listNews(query: ListQueryDto, actor?: Actor) {
+  async listNews(query: ListQueryDto, actor?: RequestActor) {
     const qb = this.news
       .createQueryBuilder('news')
-      .leftJoinAndSelect('news.detail', 'detail')
-      .leftJoinAndSelect('detail.mediaFiles', 'media');
+      .leftJoinAndSelect('news.detail', 'detail');
     if (!canReviewDrafts(actor)) qb.andWhere('news.isPublished = true');
     if (query.search)
       qb.andWhere('(news.title ILIKE :search OR news.summary ILIKE :search)', {
@@ -53,12 +46,14 @@ export class ContentService {
       'publishedAt',
     ]);
   }
-  async getNews(id: number, actor?: Actor) {
+  async getNews(id: number, actor?: RequestActor) {
     const qb = this.news
       .createQueryBuilder('news')
       .leftJoinAndSelect('news.detail', 'detail')
       .leftJoinAndSelect('detail.mediaFiles', 'media')
-      .where('news.id = :id', { id });
+      .where('news.id = :id', { id })
+      .orderBy('media.sortOrder', 'ASC')
+      .addOrderBy('media.id', 'ASC');
     if (!canReviewDrafts(actor)) qb.andWhere('news.isPublished = true');
     const news = await qb.getOne();
     if (!news) throw new NotFoundException('News not found');
@@ -99,7 +94,7 @@ export class ContentService {
       });
       return this.getNews(id, { role: { name: 'admin' } });
     } catch (error) {
-      this.mapUnique(error, 'News slug already exists');
+      rethrowPgConflict(error, { unique: 'News slug already exists' });
     }
   }
   async updateNews(id: number, dto: UpdateNewsDto) {
@@ -146,7 +141,7 @@ export class ContentService {
       });
       return this.getNews(id, { role: { name: 'admin' } });
     } catch (error) {
-      this.mapUnique(error, 'News slug already exists');
+      rethrowPgConflict(error, { unique: 'News slug already exists' });
     }
   }
   async deleteNews(id: number) {
@@ -155,7 +150,7 @@ export class ContentService {
     return { deleted: true };
   }
 
-  async listDetails(query: ListQueryDto, actor?: Actor) {
+  async listDetails(query: ListQueryDto, actor?: RequestActor) {
     const qb = this.details
       .createQueryBuilder('detail')
       .innerJoinAndSelect('detail.news', 'news')
@@ -168,7 +163,7 @@ export class ContentService {
       );
     return listPage(qb, query, 'detail', 'id', ['id', 'newsId']);
   }
-  async getDetail(id: number, actor?: Actor) {
+  async getDetail(id: number, actor?: RequestActor) {
     const qb = this.details
       .createQueryBuilder('detail')
       .innerJoinAndSelect('detail.news', 'news')
@@ -185,7 +180,7 @@ export class ContentService {
     try {
       return await this.details.save(this.details.create(dto));
     } catch (error) {
-      this.mapUnique(error, 'This news already has a detail');
+      rethrowPgConflict(error, { unique: 'This news already has a detail' });
     }
   }
   async updateDetail(id: number, dto: UpdateNewsDetailResourceDto) {
@@ -200,7 +195,7 @@ export class ContentService {
     return { deleted: true, newsDeleted: true };
   }
 
-  async listMedia(query: ListQueryDto, actor?: Actor) {
+  async listMedia(query: ListQueryDto, actor?: RequestActor) {
     const qb = this.media
       .createQueryBuilder('media')
       .innerJoinAndSelect('media.newsDetail', 'detail')
@@ -217,7 +212,7 @@ export class ContentService {
       'type',
     ]);
   }
-  async getMedia(id: number, actor?: Actor) {
+  async getMedia(id: number, actor?: RequestActor) {
     const qb = this.media
       .createQueryBuilder('media')
       .innerJoinAndSelect('media.newsDetail', 'detail')
@@ -238,10 +233,15 @@ export class ContentService {
     await this.requireDetail(dto.newsDetailId);
     return this.media.save(this.media.create(dto));
   }
-  async updateMedia(id: number, dto: Partial<MediaFile>) {
+  async updateMedia(id: number, dto: UpdateMediaResourceDto) {
     const media = await this.media.findOneBy({ id });
     if (!media) throw new NotFoundException('Media file not found');
-    await this.media.update(id, dto);
+    const changes: Partial<MediaFile> = {};
+    if (dto.type !== undefined) changes.type = dto.type;
+    if (dto.url !== undefined) changes.url = dto.url;
+    if (dto.description !== undefined) changes.description = dto.description;
+    if (dto.sortOrder !== undefined) changes.sortOrder = dto.sortOrder;
+    if (Object.keys(changes).length) await this.media.update(id, changes);
     return this.media.findOneByOrFail({ id });
   }
   async deleteMedia(id: number) {
@@ -250,55 +250,9 @@ export class ContentService {
     return { deleted: true };
   }
 
-  async listReviews(query: ListQueryDto, actor?: Actor) {
-    const qb = this.reviews.createQueryBuilder('review');
-    if (!canReviewDrafts(actor)) qb.andWhere('review.isPublished = true');
-    if (query.search)
-      qb.andWhere(
-        '(review.author ILIKE :search OR review.comment ILIKE :search)',
-        { search: `%${query.search}%` },
-      );
-    return listPage(qb, query, 'review', 'createdAt', [
-      'id',
-      'author',
-      'createdAt',
-    ]);
-  }
-  async getReview(id: number, actor?: Actor) {
-    const review = await this.reviews.findOneBy({
-      id,
-      ...(canReviewDrafts(actor) ? {} : { isPublished: true }),
-    });
-    if (!review) throw new NotFoundException('Review not found');
-    return review;
-  }
-  createReview(dto: CreateReviewDto) {
-    return this.reviews.save(this.reviews.create(dto));
-  }
-  async updateReview(id: number, dto: UpdateReviewDto) {
-    await this.getReview(id, { role: { name: 'admin' } });
-    await this.reviews.update(id, dto);
-    return this.reviews.findOneByOrFail({ id });
-  }
-  async deleteReview(id: number) {
-    const result = await this.reviews.delete(id);
-    if (!result.affected) throw new NotFoundException('Review not found');
-    return { deleted: true };
-  }
-
   private async requireDetail(id: number) {
     const detail = await this.details.findOneBy({ id });
     if (!detail) throw new NotFoundException('News detail not found');
     return detail;
-  }
-  private mapUnique(error: unknown, message: string): never {
-    if (
-      error &&
-      typeof error === 'object' &&
-      'code' in error &&
-      error.code === '23505'
-    )
-      throw new ConflictException(message);
-    throw error;
   }
 }

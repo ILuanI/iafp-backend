@@ -6,6 +6,7 @@ import {
   MaxLength,
   ValidateIf,
 } from 'class-validator';
+import { IsHttpUrl } from '../../../common/decorators/is-http-url.decorator.js';
 import { ProgramModality, ProgramType } from '../entities/program.entity.js';
 export class CreateAreaDto {
   @IsString() @MaxLength(100) name: string;
@@ -24,7 +25,7 @@ export class CreateProgramDto {
   @IsString() @MaxLength(150) name: string;
   @IsString() @MaxLength(180) slug: string;
   @IsOptional() @IsString() description?: string;
-  @IsOptional() @IsString() imageUrl?: string;
+  @IsOptional() @IsHttpUrl() imageUrl?: string;
   @IsEnum(ProgramType) type: ProgramType;
   @IsEnum(ProgramModality) modality: ProgramModality;
 }
@@ -40,7 +41,7 @@ export class UpdateProgramDto {
   slug?: string;
   @ValidateIf((_, v) => v !== undefined) @IsString() description?:
     string | null;
-  @ValidateIf((_, v) => v !== undefined) @IsString() imageUrl?: string | null;
+  @ValidateIf((_, v) => v !== undefined) @IsHttpUrl() imageUrl?: string | null;
   @ValidateIf((_, v) => v !== undefined)
   @IsEnum(ProgramType)
   type?: ProgramType;

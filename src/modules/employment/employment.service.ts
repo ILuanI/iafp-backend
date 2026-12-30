@@ -1,13 +1,20 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import {
+  canReviewDrafts,
+  type RequestActor,
+} from '../../common/auth/editorial-access.js';
 import { ListQueryDto } from '../../common/dto/list-query.dto.js';
 import { listPage } from '../../common/query.js';
 import { JobOffer } from './entities/job-offer.entity.js';
 import { CreateJobOfferDto, UpdateJobOfferDto } from './dto/job-offer.dto.js';
 import { InstitutionalService } from '../institutional/institutional.service.js';
 import { AcademicService } from '../academic/academic.service.js';
-type Actor = { role?: { name: string } } | undefined;
 @Injectable()
 export class EmploymentService {
   constructor(
@@ -15,12 +22,12 @@ export class EmploymentService {
     private readonly institutions: InstitutionalService,
     private readonly academics: AcademicService,
   ) {}
-  async list(q: ListQueryDto, actor?: Actor) {
+  async list(q: ListQueryDto, actor?: RequestActor) {
     const qb = this.offers
       .createQueryBuilder('offer')
       .leftJoinAndSelect('offer.institution', 'institution')
       .leftJoinAndSelect('offer.program', 'program');
-    if (actor?.role?.name !== 'admin' && actor?.role?.name !== 'editor')
+    if (!canReviewDrafts(actor))
       qb.andWhere('offer.isActive = true').andWhere(
         '(offer.closingDate IS NULL OR offer.closingDate >= CURRENT_DATE)',
       );
@@ -37,13 +44,13 @@ export class EmploymentService {
       'vacancies',
     ]);
   }
-  async get(id: number, actor?: Actor) {
+  async get(id: number, actor?: RequestActor) {
     const qb = this.offers
       .createQueryBuilder('offer')
       .leftJoinAndSelect('offer.institution', 'institution')
       .leftJoinAndSelect('offer.program', 'program')
       .where('offer.id = :id', { id });
-    if (actor?.role?.name !== 'admin' && actor?.role?.name !== 'editor')
+    if (!canReviewDrafts(actor))
       qb.andWhere('offer.isActive = true').andWhere(
         '(offer.closingDate IS NULL OR offer.closingDate >= CURRENT_DATE)',
       );
@@ -52,6 +59,7 @@ export class EmploymentService {
     return result;
   }
   async create(dto: CreateJobOfferDto) {
+    this.validateDates(dto.publishedDate, dto.closingDate);
     await this.requireReferences(dto.institutionId, dto.programId);
     return this.offers.save(
       this.offers.create({
@@ -70,7 +78,11 @@ export class EmploymentService {
     );
   }
   async update(id: number, dto: UpdateJobOfferDto) {
-    await this.get(id, { role: { name: 'admin' } });
+    const current = await this.get(id, { role: { name: 'admin' } });
+    const publishedDate = dto.publishedDate ?? current.publishedDate;
+    const closingDate =
+      dto.closingDate === undefined ? current.closingDate : dto.closingDate;
+    this.validateDates(publishedDate, closingDate);
     await this.requireReferences(dto.institutionId, dto.programId);
     const changes: {
       institutionId?: number;
@@ -106,6 +118,12 @@ export class EmploymentService {
     const result = await this.offers.delete(id);
     if (!result.affected) throw new NotFoundException('Job offer not found');
     return { deleted: true };
+  }
+  private validateDates(publishedDate: string, closingDate?: string | null) {
+    if (closingDate && closingDate.slice(0, 10) < publishedDate.slice(0, 10))
+      throw new BadRequestException(
+        'closingDate cannot be earlier than publishedDate',
+      );
   }
   private async requireReferences(
     institutionId?: number,

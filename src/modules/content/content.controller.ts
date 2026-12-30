@@ -13,18 +13,17 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { ApiMutationSecurity } from '../../common/decorators/api-mutation-security.decorator.js';
 import type { Request } from 'express';
+import { Public } from '../../common/decorators/public.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { ListQueryDto } from '../../common/dto/list-query.dto.js';
 import { ContentService } from './content.service.js';
 import {
-  CreateMediaFileDto,
   CreateMediaResourceDto,
   CreateNewsDto,
   CreateNewsDetailResourceDto,
-  CreateReviewDto,
+  UpdateMediaResourceDto,
   UpdateNewsDto,
   UpdateNewsDetailResourceDto,
-  UpdateReviewDto,
 } from './dto/content.dto.js';
 
 type AuthenticatedRequest = Request & { user?: { role: { name: string } } };
@@ -32,13 +31,13 @@ type AuthenticatedRequest = Request & { user?: { role: { name: string } } };
 @Controller()
 export class ContentController {
   constructor(private readonly content: ContentService) {}
-  @Get('news') listNews(
+  @Public() @Get('news') listNews(
     @Query() query: ListQueryDto,
     @Req() request: AuthenticatedRequest,
   ) {
     return this.content.listNews(query, request.user);
   }
-  @Get('news/:id') getNews(
+  @Public() @Get('news/:id') getNews(
     @Param('id', ParseIntPipe) id: number,
     @Req() request: AuthenticatedRequest,
   ) {
@@ -66,13 +65,13 @@ export class ContentController {
     return this.content.deleteNews(id);
   }
 
-  @Get('news-details') listDetails(
+  @Public() @Get('news-details') listDetails(
     @Query() query: ListQueryDto,
     @Req() request: AuthenticatedRequest,
   ) {
     return this.content.listDetails(query, request.user);
   }
-  @Get('news-details/:id') getDetail(
+  @Public() @Get('news-details/:id') getDetail(
     @Param('id', ParseIntPipe) id: number,
     @Req() request: AuthenticatedRequest,
   ) {
@@ -100,13 +99,13 @@ export class ContentController {
     return this.content.deleteDetail(id);
   }
 
-  @Get('media-files') listMedia(
+  @Public() @Get('media-files') listMedia(
     @Query() query: ListQueryDto,
     @Req() request: AuthenticatedRequest,
   ) {
     return this.content.listMedia(query, request.user);
   }
-  @Get('media-files/:id') getMedia(
+  @Public() @Get('media-files/:id') getMedia(
     @Param('id', ParseIntPipe) id: number,
     @Req() request: AuthenticatedRequest,
   ) {
@@ -123,7 +122,7 @@ export class ContentController {
   @ApiMutationSecurity()
   updateMedia(
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: Partial<CreateMediaFileDto>,
+    @Body() dto: UpdateMediaResourceDto,
   ) {
     return this.content.updateMedia(id, dto);
   }
@@ -132,39 +131,5 @@ export class ContentController {
   @ApiMutationSecurity()
   deleteMedia(@Param('id', ParseIntPipe) id: number) {
     return this.content.deleteMedia(id);
-  }
-
-  @Get('reviews') listReviews(
-    @Query() query: ListQueryDto,
-    @Req() request: AuthenticatedRequest,
-  ) {
-    return this.content.listReviews(query, request.user);
-  }
-  @Get('reviews/:id') getReview(
-    @Param('id', ParseIntPipe) id: number,
-    @Req() request: AuthenticatedRequest,
-  ) {
-    return this.content.getReview(id, request.user);
-  }
-  @Post('reviews')
-  @Roles('admin', 'editor')
-  @ApiMutationSecurity()
-  createReview(@Body() dto: CreateReviewDto) {
-    return this.content.createReview(dto);
-  }
-  @Patch('reviews/:id')
-  @Roles('admin', 'editor')
-  @ApiMutationSecurity()
-  updateReview(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateReviewDto,
-  ) {
-    return this.content.updateReview(id, dto);
-  }
-  @Delete('reviews/:id')
-  @Roles('admin', 'editor')
-  @ApiMutationSecurity()
-  deleteReview(@Param('id', ParseIntPipe) id: number) {
-    return this.content.deleteReview(id);
   }
 }

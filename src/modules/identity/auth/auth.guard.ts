@@ -7,9 +7,9 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-import { ROLE_NAMES } from '../decorators/roles.decorator.js';
-import { IS_PUBLIC } from '../decorators/public.decorator.js';
-import { UsersService } from '../../modules/identity/users.service.js';
+import { ROLE_NAMES } from '../../../common/decorators/roles.decorator.js';
+import { IS_PUBLIC } from '../../../common/decorators/public.decorator.js';
+import { UsersService } from '../users.service.js';
 
 type SessionRequest = Request & {
   user?: { id: number; role: { name: string }; isActive: boolean };
@@ -45,7 +45,7 @@ export class AuthGuard implements CanActivate {
         throw new ForbiddenException('Insufficient permissions');
       return true;
     }
-    if (request.method !== 'GET' && request.method !== 'HEAD' && !request.user)
+    if (!request.user)
       throw new UnauthorizedException('Authentication required');
     return true;
   }

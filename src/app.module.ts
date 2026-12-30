@@ -9,10 +9,11 @@ import { InstitutionalModule } from './modules/institutional/institutional.modul
 import { AcademicModule } from './modules/academic/academic.module.js';
 import { ContentModule } from './modules/content/content.module.js';
 import { EmploymentModule } from './modules/employment/employment.module.js';
-import { AuthGuard } from './common/guards/auth.guard.js';
+import { AuthGuard } from './modules/identity/auth/auth.guard.js';
 import { CsrfGuard } from './common/guards/csrf.guard.js';
 import { entities } from './database/entities.js';
 import { validateEnvironment } from './config/environment.js';
+import { HealthController } from './health.controller.js';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { validateEnvironment } from './config/environment.js';
     ContentModule,
     EmploymentModule,
   ],
+  controllers: [HealthController],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: CsrfGuard },

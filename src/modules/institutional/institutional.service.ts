@@ -1,10 +1,7 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { rethrowPgConflict } from '../../common/database/pg-errors.js';
 import { ListQueryDto } from '../../common/dto/list-query.dto.js';
 import { listPage } from '../../common/query.js';
 import { Institution } from './entities/institution.entity.js';
@@ -44,7 +41,9 @@ export class InstitutionalService {
     try {
       return await this.institutions.save(this.institutions.create(dto));
     } catch (error) {
-      this.unique(error, 'Institution could not be created');
+      rethrowPgConflict(error, {
+        unique: 'Institution could not be created',
+      });
     }
   }
   async updateInstitution(id: number, dto: UpdateInstitutionDto) {
@@ -53,13 +52,23 @@ export class InstitutionalService {
       await this.institutions.update(id, dto);
       return this.getInstitution(id);
     } catch (error) {
-      this.unique(error, 'Institution could not be updated');
+      rethrowPgConflict(error, {
+        unique: 'Institution could not be updated',
+      });
     }
   }
   async deleteInstitution(id: number) {
-    const result = await this.institutions.delete(id);
-    if (!result.affected) throw new NotFoundException('Institution not found');
-    return { deleted: true };
+    try {
+      const result = await this.institutions.delete(id);
+      if (!result.affected)
+        throw new NotFoundException('Institution not found');
+      return { deleted: true };
+    } catch (error) {
+      if (error instanceof NotFoundException) throw error;
+      rethrowPgConflict(error, {
+        foreignKey: 'Institution is referenced by resolutions or job offers',
+      });
+    }
   }
   listResolutions(query: ListQueryDto) {
     const qb = this.resolutions
@@ -99,15 +108,5 @@ export class InstitutionalService {
     const result = await this.resolutions.delete(id);
     if (!result.affected) throw new NotFoundException('Resolution not found');
     return { deleted: true };
-  }
-  private unique(error: unknown, message: string): never {
-    if (
-      error &&
-      typeof error === 'object' &&
-      'code' in error &&
-      error.code === '23505'
-    )
-      throw new ConflictException(message);
-    throw error;
   }
 }

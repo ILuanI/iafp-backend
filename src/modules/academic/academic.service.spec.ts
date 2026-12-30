@@ -18,4 +18,14 @@ describe('AcademicService', () => {
       }),
     ).rejects.toMatchObject({ status: 404 });
   });
+
+  it('returns 409 when deleting an area referenced by programs', async () => {
+    const areas = { delete: vi.fn().mockRejectedValue({ code: '23503' }) };
+    const service = new AcademicService(
+      areas as never,
+      {} as never,
+      {} as never,
+    );
+    await expect(service.deleteArea(1)).rejects.toMatchObject({ status: 409 });
+  });
 });

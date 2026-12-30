@@ -7,12 +7,13 @@ import {
   MaxLength,
   ValidateIf,
 } from 'class-validator';
+import { IsHttpUrl } from '../../../common/decorators/is-http-url.decorator.js';
 import { InstitutionType } from '../entities/institution.entity.js';
 export class CreateInstitutionDto {
   @IsString() @MaxLength(150) name: string;
   @IsEnum(InstitutionType) type: InstitutionType;
-  @IsOptional() @IsString() logoUrl?: string;
-  @IsOptional() @IsString() website?: string;
+  @IsOptional() @IsHttpUrl() logoUrl?: string;
+  @IsOptional() @IsHttpUrl() website?: string;
 }
 export class UpdateInstitutionDto {
   @ValidateIf((_, v) => v !== undefined)
@@ -22,14 +23,14 @@ export class UpdateInstitutionDto {
   @ValidateIf((_, v) => v !== undefined)
   @IsEnum(InstitutionType)
   type?: InstitutionType;
-  @ValidateIf((_, v) => v !== undefined) @IsString() logoUrl?: string | null;
-  @ValidateIf((_, v) => v !== undefined) @IsString() website?: string | null;
+  @ValidateIf((_, v) => v !== undefined) @IsHttpUrl() logoUrl?: string | null;
+  @ValidateIf((_, v) => v !== undefined) @IsHttpUrl() website?: string | null;
 }
 export class CreateResolutionDto {
   @IsInt() institutionId: number;
   @IsString() @MaxLength(50) number: string;
   @IsDateString() issueDate: string;
-  @IsOptional() @IsString() fileUrl?: string;
+  @IsOptional() @IsHttpUrl() fileUrl?: string;
 }
 export class UpdateResolutionDto {
   @ValidateIf((_, v) => v !== undefined) @IsInt() institutionId?: number;
@@ -38,5 +39,5 @@ export class UpdateResolutionDto {
   @MaxLength(50)
   number?: string;
   @ValidateIf((_, v) => v !== undefined) @IsDateString() issueDate?: string;
-  @ValidateIf((_, v) => v !== undefined) @IsString() fileUrl?: string | null;
+  @ValidateIf((_, v) => v !== undefined) @IsHttpUrl() fileUrl?: string | null;
 }

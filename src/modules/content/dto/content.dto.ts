@@ -14,13 +14,29 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IsHttpUrl } from '../../../common/decorators/is-http-url.decorator.js';
 import { MediaType } from '../entities/media-file.entity.js';
 
 export class CreateMediaFileDto {
   @IsEnum(MediaType) type: MediaType;
-  @IsString() url: string;
+  @IsHttpUrl() url: string;
   @IsOptional() @IsString() @MaxLength(200) description?: string;
   @IsOptional() @IsInt() @Min(0) @Max(32767) sortOrder = 0;
+}
+export class UpdateMediaResourceDto {
+  @ValidateIf((_, value) => value !== undefined)
+  @IsEnum(MediaType)
+  type?: MediaType;
+  @ValidateIf((_, value) => value !== undefined) @IsHttpUrl() url?: string;
+  @ValidateIf((_, value) => value !== undefined)
+  @IsString()
+  @MaxLength(200)
+  description?: string | null;
+  @ValidateIf((_, value) => value !== undefined)
+  @IsInt()
+  @Min(0)
+  @Max(32767)
+  sortOrder?: number;
 }
 export class CreateNewsDetailDto {
   @IsString() content: string;
@@ -34,7 +50,7 @@ export class CreateNewsDto {
   @IsString() @MaxLength(200) title: string;
   @IsString() @MaxLength(220) slug: string;
   @IsString() @MaxLength(300) summary: string;
-  @IsOptional() @IsString() imageUrl?: string;
+  @IsOptional() @IsHttpUrl() imageUrl?: string;
   @IsOptional() @IsDateString() publishedAt?: string;
   @IsOptional() @IsBoolean() isPublished = false;
   @IsDefined()
@@ -63,7 +79,7 @@ export class UpdateNewsDto {
   @IsString()
   @MaxLength(300)
   summary?: string;
-  @ValidateIf((_, value) => value !== undefined) @IsString() imageUrl?:
+  @ValidateIf((_, value) => value !== undefined) @IsHttpUrl() imageUrl?:
     string | null;
   @ValidateIf((_, value) => value !== undefined) @IsDateString() publishedAt?:
     string | null;
@@ -88,7 +104,7 @@ export class UpdateNewsDetailResourceDto {
 export class CreateReviewDto {
   @IsString() @MaxLength(100) author: string;
   @IsString() comment: string;
-  @IsOptional() @IsString() photoUrl?: string;
+  @IsOptional() @IsHttpUrl() photoUrl?: string;
   @IsOptional() @IsBoolean() isPublished = false;
 }
 export class UpdateReviewDto {
@@ -97,7 +113,7 @@ export class UpdateReviewDto {
   @MaxLength(100)
   author?: string;
   @ValidateIf((_, value) => value !== undefined) @IsString() comment?: string;
-  @ValidateIf((_, value) => value !== undefined) @IsString() photoUrl?:
+  @ValidateIf((_, value) => value !== undefined) @IsHttpUrl() photoUrl?:
     string | null;
   @ValidateIf((_, value) => value !== undefined)
   @IsBoolean()

@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ApiMutationSecurity } from '../../common/decorators/api-mutation-security.decorator.js';
+import { Public } from '../../common/decorators/public.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { ListQueryDto } from '../../common/dto/list-query.dto.js';
 import {
@@ -24,10 +25,12 @@ import { InstitutionalService } from './institutional.service.js';
 @Controller()
 export class InstitutionalController {
   constructor(private readonly service: InstitutionalService) {}
-  @Get('institutions') institutions(@Query() q: ListQueryDto) {
+  @Public() @Get('institutions') institutions(@Query() q: ListQueryDto) {
     return this.service.listInstitutions(q);
   }
-  @Get('institutions/:id') institution(@Param('id', ParseIntPipe) id: number) {
+  @Public() @Get('institutions/:id') institution(
+    @Param('id', ParseIntPipe) id: number,
+  ) {
     return this.service.getInstitution(id);
   }
   @Post('institutions')
@@ -51,10 +54,12 @@ export class InstitutionalController {
   deleteInstitution(@Param('id', ParseIntPipe) id: number) {
     return this.service.deleteInstitution(id);
   }
-  @Get('resolutions') resolutions(@Query() q: ListQueryDto) {
+  @Public() @Get('resolutions') resolutions(@Query() q: ListQueryDto) {
     return this.service.listResolutions(q);
   }
-  @Get('resolutions/:id') resolution(@Param('id', ParseIntPipe) id: number) {
+  @Public() @Get('resolutions/:id') resolution(
+    @Param('id', ParseIntPipe) id: number,
+  ) {
     return this.service.getResolution(id);
   }
   @Post('resolutions')

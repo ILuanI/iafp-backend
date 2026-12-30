@@ -1,10 +1,7 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { rethrowPgConflict } from '../../common/database/pg-errors.js';
 import { ListQueryDto } from '../../common/dto/list-query.dto.js';
 import { listPage } from '../../common/query.js';
 import { Area } from './entities/area.entity.js';
@@ -43,7 +40,7 @@ export class AcademicService {
     try {
       return await this.areas.save(this.areas.create(dto));
     } catch (e) {
-      this.unique(e, 'Area name already exists');
+      rethrowPgConflict(e, { unique: 'Area name already exists' });
     }
   }
   async updateArea(id: number, dto: UpdateAreaDto) {
@@ -52,13 +49,20 @@ export class AcademicService {
       await this.areas.update(id, dto);
       return this.getArea(id);
     } catch (e) {
-      this.unique(e, 'Area name already exists');
+      rethrowPgConflict(e, { unique: 'Area name already exists' });
     }
   }
   async deleteArea(id: number) {
-    const result = await this.areas.delete(id);
-    if (!result.affected) throw new NotFoundException('Area not found');
-    return { deleted: true };
+    try {
+      const result = await this.areas.delete(id);
+      if (!result.affected) throw new NotFoundException('Area not found');
+      return { deleted: true };
+    } catch (e) {
+      if (e instanceof NotFoundException) throw e;
+      rethrowPgConflict(e, {
+        foreignKey: 'Area has associated programs and cannot be deleted',
+      });
+    }
   }
   listPrograms(q: ListQueryDto, areaId?: number) {
     const qb = this.programs
@@ -89,7 +93,7 @@ export class AcademicService {
     try {
       return await this.programs.save(this.programs.create(dto));
     } catch (e) {
-      this.unique(e, 'Program slug already exists');
+      rethrowPgConflict(e, { unique: 'Program slug already exists' });
     }
   }
   async updateProgram(id: number, dto: UpdateProgramDto) {
@@ -99,13 +103,20 @@ export class AcademicService {
       await this.programs.update(id, dto);
       return this.getProgram(id);
     } catch (e) {
-      this.unique(e, 'Program slug already exists');
+      rethrowPgConflict(e, { unique: 'Program slug already exists' });
     }
   }
   async deleteProgram(id: number) {
-    const result = await this.programs.delete(id);
-    if (!result.affected) throw new NotFoundException('Program not found');
-    return { deleted: true };
+    try {
+      const result = await this.programs.delete(id);
+      if (!result.affected) throw new NotFoundException('Program not found');
+      return { deleted: true };
+    } catch (e) {
+      if (e instanceof NotFoundException) throw e;
+      rethrowPgConflict(e, {
+        foreignKey: 'Program is referenced by modules or job offers',
+      });
+    }
   }
   listModules(q: ListQueryDto, programId?: number) {
     const qb = this.modules
@@ -142,10 +153,5 @@ export class AcademicService {
     if (!result.affected)
       throw new NotFoundException('Course module not found');
     return { deleted: true };
-  }
-  private unique(e: unknown, message: string): never {
-    if (e && typeof e === 'object' && 'code' in e && e.code === '23505')
-      throw new ConflictException(message);
-    throw e;
   }
 }
