@@ -79,9 +79,9 @@ export class UpdateNewsDto {
   @IsString()
   @MaxLength(300)
   summary?: string;
-  @ValidateIf((_, value) => value !== undefined) @IsHttpUrl() imageUrl?:
+  @ValidateIf((_, value) => value !== undefined && value !== null) @IsHttpUrl() imageUrl?:
     string | null;
-  @ValidateIf((_, value) => value !== undefined) @IsDateString() publishedAt?:
+  @ValidateIf((_, value) => value !== undefined && value !== null) @IsDateString() publishedAt?:
     string | null;
   @ValidateIf((_, value) => value !== undefined)
   @IsBoolean()
@@ -113,7 +113,7 @@ export class UpdateReviewDto {
   @MaxLength(100)
   author?: string;
   @ValidateIf((_, value) => value !== undefined) @IsString() comment?: string;
-  @ValidateIf((_, value) => value !== undefined) @IsHttpUrl() photoUrl?:
+  @ValidateIf((_, value) => value !== undefined && value !== null) @IsHttpUrl() photoUrl?:
     string | null;
   @ValidateIf((_, value) => value !== undefined)
   @IsBoolean()

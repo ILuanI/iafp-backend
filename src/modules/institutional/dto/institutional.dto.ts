@@ -23,8 +23,8 @@ export class UpdateInstitutionDto {
   @ValidateIf((_, v) => v !== undefined)
   @IsEnum(InstitutionType)
   type?: InstitutionType;
-  @ValidateIf((_, v) => v !== undefined) @IsHttpUrl() logoUrl?: string | null;
-  @ValidateIf((_, v) => v !== undefined) @IsHttpUrl() website?: string | null;
+  @ValidateIf((_, v) => v !== undefined && v !== null) @IsHttpUrl() logoUrl?: string | null;
+  @ValidateIf((_, v) => v !== undefined && v !== null) @IsHttpUrl() website?: string | null;
 }
 export class CreateResolutionDto {
   @IsInt() institutionId: number;
@@ -39,5 +39,5 @@ export class UpdateResolutionDto {
   @MaxLength(50)
   number?: string;
   @ValidateIf((_, v) => v !== undefined) @IsDateString() issueDate?: string;
-  @ValidateIf((_, v) => v !== undefined) @IsHttpUrl() fileUrl?: string | null;
+  @ValidateIf((_, v) => v !== undefined && v !== null) @IsHttpUrl() fileUrl?: string | null;
 }

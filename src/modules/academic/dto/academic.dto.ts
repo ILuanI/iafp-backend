@@ -41,7 +41,7 @@ export class UpdateProgramDto {
   slug?: string;
   @ValidateIf((_, v) => v !== undefined) @IsString() description?:
     string | null;
-  @ValidateIf((_, v) => v !== undefined) @IsHttpUrl() imageUrl?: string | null;
+  @ValidateIf((_, v) => v !== undefined && v !== null) @IsHttpUrl() imageUrl?: string | null;
   @ValidateIf((_, v) => v !== undefined)
   @IsEnum(ProgramType)
   type?: ProgramType;

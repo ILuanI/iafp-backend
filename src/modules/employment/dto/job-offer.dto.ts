@@ -25,7 +25,7 @@ export class CreateJobOfferDto {
 }
 export class UpdateJobOfferDto {
   @ValidateIf((_, v) => v !== undefined) @IsInt() institutionId?: number;
-  @ValidateIf((_, v) => v !== undefined) @IsInt() programId?: number | null;
+  @ValidateIf((_, v) => v !== undefined && v !== null) @IsInt() programId?: number | null;
   @ValidateIf((_, v) => v !== undefined)
   @IsString()
   @MaxLength(150)
@@ -39,7 +39,7 @@ export class UpdateJobOfferDto {
     string,
     unknown
   >;
-  @ValidateIf((_, v) => v !== undefined) @IsString() @MaxLength(200) location?:
+  @ValidateIf((_, v) => v !== undefined && v !== null) @IsString() @MaxLength(200) location?:
     string | null;
   @ValidateIf((_, v) => v !== undefined)
   @IsInt()
@@ -47,7 +47,7 @@ export class UpdateJobOfferDto {
   @Max(32767)
   vacancies?: number;
   @ValidateIf((_, v) => v !== undefined) @IsDateString() publishedDate?: string;
-  @ValidateIf((_, v) => v !== undefined) @IsDateString() closingDate?:
+  @ValidateIf((_, v) => v !== undefined && v !== null) @IsDateString() closingDate?:
     string | null;
   @ValidateIf((_, v) => v !== undefined) @IsBoolean() isActive?: boolean;
 }
