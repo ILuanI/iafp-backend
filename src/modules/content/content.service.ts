@@ -70,7 +70,9 @@ export class ContentService {
             title: dto.title,
             slug: dto.slug,
             summary: dto.summary,
+            category: dto.category ?? null,
             imageUrl: dto.imageUrl ?? null,
+            facebookUrl: dto.facebookUrl ?? null,
             publishedAt: dto.publishedAt ? new Date(dto.publishedAt) : null,
             isPublished: dto.isPublished,
           }),
@@ -110,7 +112,9 @@ export class ContentService {
         if (dto.title !== undefined) changes.title = dto.title;
         if (dto.slug !== undefined) changes.slug = dto.slug;
         if (dto.summary !== undefined) changes.summary = dto.summary;
+        if (dto.category !== undefined) changes.category = dto.category;
         if (dto.imageUrl !== undefined) changes.imageUrl = dto.imageUrl;
+        if (dto.facebookUrl !== undefined) changes.facebookUrl = dto.facebookUrl;
         if (dto.publishedAt !== undefined)
           changes.publishedAt =
             dto.publishedAt === null ? null : new Date(dto.publishedAt);

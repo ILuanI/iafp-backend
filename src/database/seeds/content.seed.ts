@@ -13,6 +13,8 @@ const NEWS_DATA = [
     title: 'Diciembre con Propósito 2025 IAFP',
     summary:
       'El espíritu navideño inunda IAFP y nuestra pasión por la enseñanza sigue más fuerte que nunca en el cierre del año.',
+    category: 'Comunidad',
+    facebookUrl: 'https://www.facebook.com/IAFPINSTITUTO2023/posts/pfbid02JvVxp5Q7aFJjH2CCvmtYsvAy6my8UF6uNFQFDbuBxFkwQA891jspXwqBByMfcnL9l',
     imageUrl: 'https://iafpinstituto.edu.pe/images/inicio/noticias/noticia1.webp',
     publishedAt: new Date('2026-01-04T15:00:00.000Z'),
     isPublished: true,
@@ -32,6 +34,8 @@ const NEWS_DATA = [
     title: 'Luces de Navidad en IAFP 2025',
     summary:
       'La exconcha acústica se llenó de música y espíritu navideño durante nuestro evento Luces de Navidad.',
+    category: 'Eventos',
+    facebookUrl: 'https://www.facebook.com/reel/25597453266558612',
     imageUrl: 'https://iafpinstituto.edu.pe/images/inicio/noticias/noticia2.webp',
     publishedAt: new Date('2026-01-04T16:00:00.000Z'),
     isPublished: true,
@@ -51,6 +55,8 @@ const NEWS_DATA = [
     title: 'Imposición de Mandiles 2025',
     summary:
       'Así vivimos la Imposición de Mandiles IAFP 2025, un momento especial en la formación de nuestras estudiantes.',
+    category: 'Formación',
+    facebookUrl: 'https://www.facebook.com/reel/1190174819865887',
     imageUrl: 'https://iafpinstituto.edu.pe/images/inicio/noticias/noticia3.webp',
     publishedAt: new Date('2026-01-04T17:00:00.000Z'),
     isPublished: true,
@@ -70,6 +76,8 @@ const NEWS_DATA = [
     title: 'Desfile por el Día de la Educación Inicial en Trujillo',
     summary:
       'Estudiantes y equipo del IAFP participaron con entusiasmo en la Plaza de Armas de Trujillo.',
+    category: 'Eventos',
+    facebookUrl: 'https://www.facebook.com/IAFPINSTITUTO2023/',
     imageUrl: 'https://iafpinstituto.edu.pe/images/inicio/noticias/noticia4.webp',
     publishedAt: null,
     isPublished: false,
@@ -128,12 +136,24 @@ export async function seedContent(
           slug: data.slug,
           title: data.title,
           summary: data.summary,
+          category: data.category,
+          facebookUrl: data.facebookUrl,
           imageUrl: data.imageUrl,
           publishedAt: data.publishedAt,
           isPublished: data.isPublished,
         }),
       );
       newsInserted += 1;
+    } else {
+      await newsRepo.update(news.id, {
+        title: data.title,
+        summary: data.summary,
+        category: data.category,
+        imageUrl: data.imageUrl,
+        facebookUrl: data.facebookUrl,
+        publishedAt: data.publishedAt,
+        isPublished: data.isPublished,
+      });
     }
 
     let detail = await detailsRepo.findOneBy({ newsId: news.id });
@@ -144,6 +164,8 @@ export async function seedContent(
           content: data.content,
         }),
       );
+    } else {
+      await detailsRepo.update(detail.id, { content: data.content });
     }
 
     for (const item of data.media) {

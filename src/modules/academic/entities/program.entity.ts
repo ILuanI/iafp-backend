@@ -35,10 +35,10 @@ export class Program {
   @Column({ type: 'text', nullable: true }) description: string | null;
   @Column({ name: 'image_url', type: 'text', nullable: true }) imageUrl:
     string | null;
-  @Column({ type: 'enum', enum: ProgramType, enumName: 'program_type' })
-  type: ProgramType;
-  @Column({ type: 'enum', enum: ProgramModality, enumName: 'program_modality' })
-  modality: ProgramModality;
+  @Column({ type: 'enum', enum: ProgramType, enumName: 'program_type', nullable: true })
+  type: ProgramType | null;
+  @Column({ type: 'enum', enum: ProgramModality, enumName: 'program_modality', nullable: true })
+  modality: ProgramModality | null;
   @OneToMany(() => CourseModule, (module) => module.program)
   modules: Relation<CourseModule[]>;
 }

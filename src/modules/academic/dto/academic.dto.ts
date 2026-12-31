@@ -26,8 +26,8 @@ export class CreateProgramDto {
   @IsString() @MaxLength(180) slug: string;
   @IsOptional() @IsString() description?: string;
   @IsOptional() @IsHttpUrl() imageUrl?: string;
-  @IsEnum(ProgramType) type: ProgramType;
-  @IsEnum(ProgramModality) modality: ProgramModality;
+  @IsOptional() @IsEnum(ProgramType) type?: ProgramType;
+  @IsOptional() @IsEnum(ProgramModality) modality?: ProgramModality;
 }
 export class UpdateProgramDto {
   @ValidateIf((_, v) => v !== undefined) @IsInt() areaId?: number;
@@ -42,10 +42,10 @@ export class UpdateProgramDto {
   @ValidateIf((_, v) => v !== undefined) @IsString() description?:
     string | null;
   @ValidateIf((_, v) => v !== undefined && v !== null) @IsHttpUrl() imageUrl?: string | null;
-  @ValidateIf((_, v) => v !== undefined)
+  @IsOptional()
   @IsEnum(ProgramType)
   type?: ProgramType;
-  @ValidateIf((_, v) => v !== undefined)
+  @IsOptional()
   @IsEnum(ProgramModality)
   modality?: ProgramModality;
 }

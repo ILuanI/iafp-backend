@@ -8,7 +8,10 @@ export class News {
   @Column({ type: 'varchar', length: 200 }) title: string;
   @Column({ type: 'varchar', length: 220, unique: true }) slug: string;
   @Column({ type: 'varchar', length: 300 }) summary: string;
+  @Column({ type: 'varchar', length: 80, nullable: true }) category: string | null;
   @Column({ name: 'image_url', type: 'text', nullable: true }) imageUrl:
+    string | null;
+  @Column({ name: 'facebook_url', type: 'text', nullable: true }) facebookUrl:
     string | null;
   @Column({ name: 'published_at', type: 'timestamptz', nullable: true })
   publishedAt: Date | null;

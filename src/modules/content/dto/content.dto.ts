@@ -50,7 +50,9 @@ export class CreateNewsDto {
   @IsString() @MaxLength(200) title: string;
   @IsString() @MaxLength(220) slug: string;
   @IsString() @MaxLength(300) summary: string;
+  @IsOptional() @IsString() @MaxLength(80) category?: string;
   @IsOptional() @IsHttpUrl() imageUrl?: string;
+  @IsOptional() @IsHttpUrl() facebookUrl?: string;
   @IsOptional() @IsDateString() publishedAt?: string;
   @IsOptional() @IsBoolean() isPublished = false;
   @IsDefined()
@@ -79,7 +81,13 @@ export class UpdateNewsDto {
   @IsString()
   @MaxLength(300)
   summary?: string;
+  @ValidateIf((_, value) => value !== undefined && value !== null)
+  @IsString()
+  @MaxLength(80)
+  category?: string | null;
   @ValidateIf((_, value) => value !== undefined && value !== null) @IsHttpUrl() imageUrl?:
+    string | null;
+  @ValidateIf((_, value) => value !== undefined && value !== null) @IsHttpUrl() facebookUrl?:
     string | null;
   @ValidateIf((_, value) => value !== undefined && value !== null) @IsDateString() publishedAt?:
     string | null;
