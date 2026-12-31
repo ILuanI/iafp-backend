@@ -8,5 +8,8 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
+    pool: 'threads',
+    maxWorkers: 1,
+    fileParallelism: false,
   },
 });
