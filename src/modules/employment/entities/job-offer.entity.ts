@@ -28,8 +28,6 @@ export class JobOffer {
   @JoinColumn({ name: 'program_id' })
   program: Relation<Program> | null;
   @Column({ type: 'varchar', length: 150 }) name: string;
-  @Column({ name: 'image_url', type: 'text', nullable: true }) imageUrl:
-    string | null;
   @Column({ type: 'text' }) description: string;
   @Column({ type: 'jsonb', nullable: true }) requirements: unknown;
   @Column({ type: 'jsonb', nullable: true }) responsibilities: unknown;

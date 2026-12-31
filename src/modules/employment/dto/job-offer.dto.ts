@@ -10,12 +10,10 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
-import { IsHttpUrl } from '../../../common/decorators/is-http-url.decorator.js';
 export class CreateJobOfferDto {
   @IsInt() institutionId: number;
   @IsOptional() @IsInt() programId?: number;
   @IsString() @MaxLength(150) name: string;
-  @IsOptional() @IsHttpUrl() imageUrl?: string;
   @IsString() description: string;
   @IsOptional() @IsObject() requirements?: Record<string, unknown>;
   @IsOptional() @IsObject() responsibilities?: Record<string, unknown>;
@@ -32,9 +30,6 @@ export class UpdateJobOfferDto {
   @IsString()
   @MaxLength(150)
   name?: string;
-  @ValidateIf((_, v) => v !== undefined && v !== null) @IsHttpUrl() imageUrl?:
-    | string
-    | null;
   @ValidateIf((_, v) => v !== undefined) @IsString() description?: string;
   @ValidateIf((_, v) => v !== undefined) @IsObject() requirements?: Record<
     string,

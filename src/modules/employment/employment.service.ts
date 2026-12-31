@@ -66,7 +66,6 @@ export class EmploymentService {
         institutionId: dto.institutionId,
         programId: dto.programId ?? null,
         name: dto.name,
-        imageUrl: dto.imageUrl ?? null,
         description: dto.description,
         requirements: dto.requirements,
         responsibilities: dto.responsibilities,
@@ -89,7 +88,6 @@ export class EmploymentService {
       institutionId?: number;
       programId?: number | null;
       name?: string;
-      imageUrl?: string | null;
       description?: string;
       requirements?: Record<string, unknown>;
       responsibilities?: Record<string, unknown>;
@@ -103,7 +101,6 @@ export class EmploymentService {
       changes.institutionId = dto.institutionId;
     if (dto.programId !== undefined) changes.programId = dto.programId;
     if (dto.name !== undefined) changes.name = dto.name;
-    if (dto.imageUrl !== undefined) changes.imageUrl = dto.imageUrl;
     if (dto.description !== undefined) changes.description = dto.description;
     if (dto.requirements !== undefined) changes.requirements = dto.requirements;
     if (dto.responsibilities !== undefined)

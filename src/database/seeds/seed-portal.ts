@@ -3,7 +3,6 @@ import { seedAcademic } from './academic.seed.js';
 import { seedContent } from './content.seed.js';
 import { seedEmployment } from './employment.seed.js';
 import { seedInstitutional } from './institutional.seed.js';
-import { seedLeads } from './leads.seed.js';
 import { seedRoles } from './roles.seed.js';
 
 async function runPortalSeed() {
@@ -19,7 +18,6 @@ async function runPortalSeed() {
         academic.programBySlug,
       );
       const content = await seedContent(manager);
-      const leadsInserted = await seedLeads(manager, academic.programBySlug);
 
       return {
         roles: rolesInserted,
@@ -32,7 +30,6 @@ async function runPortalSeed() {
         news: content.newsInserted,
         mediaFiles: content.mediaInserted,
         reviews: content.reviewsInserted,
-        leads: leadsInserted,
       };
     });
 

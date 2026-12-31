@@ -9,8 +9,6 @@ import { InstitutionalModule } from './modules/institutional/institutional.modul
 import { AcademicModule } from './modules/academic/academic.module.js';
 import { ContentModule } from './modules/content/content.module.js';
 import { EmploymentModule } from './modules/employment/employment.module.js';
-import { UploadsModule } from './modules/uploads/uploads.module.js';
-import { LeadsModule } from './modules/leads/leads.module.js';
 import { AuthGuard } from './modules/identity/auth/auth.guard.js';
 import { CsrfGuard } from './common/guards/csrf.guard.js';
 import { entities } from './database/entities.js';
@@ -42,8 +40,6 @@ import { HealthController } from './health.controller.js';
     AcademicModule,
     ContentModule,
     EmploymentModule,
-    UploadsModule,
-    LeadsModule,
   ],
   controllers: [HealthController],
   providers: [

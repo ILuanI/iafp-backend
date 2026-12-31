@@ -1,6 +1,5 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
-import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { NextFunction, Request, Response } from 'express';
@@ -8,7 +7,6 @@ import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
 import { Pool } from 'pg';
 import { AppModule } from './app.module.js';
-import { resolveUploadDir } from './modules/uploads/uploads.config.js';
 
 function securityHeaders(_req: Request, res: Response, next: NextFunction) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -26,7 +24,7 @@ function resolveTrustProxy(raw?: string): boolean | number {
 }
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
   const databaseUrl = config.getOrThrow<string>('DATABASE_URL');
   const sessionPool = new Pool({ connectionString: databaseUrl });
@@ -47,11 +45,6 @@ async function bootstrap() {
   if (trustProxy !== false) expressApp.set('trust proxy', trustProxy);
 
   app.use(securityHeaders);
-  app.useStaticAssets(resolveUploadDir(config), {
-    prefix: '/uploads/',
-    index: false,
-    dotfiles: 'deny',
-  });
   app.setGlobalPrefix('api/v1');
   app.use(
     session({
